@@ -1,6 +1,6 @@
 import { describe, expect, test } from "@jest/globals";
 import { CloudFrontRequest } from "aws-lambda";
-import { createCloudfrontContext, createCloudFrontRequestEvent } from "./utils";
+import { createCloudFrontRequestEvent } from "./utils";
 import * as crypto from "crypto";
 import { DefaultConfig, FluxConfig } from "../inc/config";
 
@@ -18,14 +18,13 @@ const sampleConfig: FluxConfig = Object.assign({}, DefaultConfig, {
   ],
 });
 
-async function handle(
+async function runViewerRequest(
   url: string,
   options = {},
   config = {},
-): Promise<CloudFrontRequest> {
-  const context = createCloudfrontContext();
-
+) {
   let parts = url.split("?");
+
   const event = createCloudFrontRequestEvent(
     Object.assign(
       {},
@@ -40,6 +39,20 @@ async function handle(
   // @ts-ignore
   global.fluxConfig = Object.assign({}, sampleConfig, config);
   return await handler(event);
+}
+
+async function handle(
+  url: string,
+  options = {},
+  config = {},
+): Promise<CloudFrontRequest> {
+  const result = await runViewerRequest(url, options, config);
+
+  if (!("uri" in result)) {
+    throw new Error(`Expected a forwarded request, got HTTP ${result.status}`);
+  }
+  
+  return result;
 }
 
 describe("request", () => {
@@ -172,7 +185,13 @@ describe("request", () => {
   test("processes request with webp image format", async () => {
     const result = await handle(
       "/images/image.jpg?mode=fit&w=1920&h=1080&f=webp",
-      {},
+      {
+        requestHeaders: {
+          "x-flux-source-filename": [
+            { key: "X-Flux-Source-Filename", value: "different-image.jpg" },
+          ],
+        },
+      },
       { verifyQuery: false },
     );
     expect(result.uri).toEqual(
@@ -264,17 +283,42 @@ describe("request", () => {
   });
 
   test("rejects invalid verification token", async () => {
-    const url = "/images/image.jpg?mode=fit&w=1920&h=1080";
+    const url = "images/image.jpg?mode=fit&w=1920&h=1080";
 
     const signer = crypto.createHmac("sha256", "secret");
     const hmac = signer.update(url).digest("hex");
 
-    const result = await handle(
-      url + "&v=" + hmac,
+    const result = await runViewerRequest(
+      "/" + url + "&v=" + hmac,
       {},
       { verifyQuery: true, verifySecret: "secre" },
     );
+    expect(result).toMatchObject({ status: "403" });
+  });
+
+  test("rejects unsigned transforms when verification is enabled", async () => {
+    const result = await runViewerRequest(
+      "/images/image.jpg?mode=fit&h=1080",
+      {},
+      { verifyQuery: true },
+    );
+    expect(result).toMatchObject({ status: "403" });
+  });
+
+  test("forwards ordinary asset requests without viewer-supplied source metadata", async () => {
+    const result = await handle(
+      "/images/image.jpg",
+      {
+        requestHeaders: {
+          "x-flux-source-filename": [
+            { key: "X-Flux-Source-Filename", value: "different-image.jpg" },
+          ],
+        },
+      },
+      { verifyQuery: true },
+    );
     expect(result.uri).toEqual("/images/image.jpg");
+    expect(result.headers["x-flux-source-filename"]).toBeUndefined();
   });
 
   test("responds with a webp if accepted", async () => {

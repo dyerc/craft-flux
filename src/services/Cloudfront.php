@@ -57,9 +57,10 @@ class Cloudfront extends Component
         }
     }
 
-    public function getDistributions(): array
+    public function getDistributions(?CloudFrontClient $client = null): array
     {
-        $objects = $this->client()->listDistributions();
+        $client ??= $this->client();
+        $objects = $client->listDistributions();
 
         if (empty($objects['DistributionList']['Items'])) {
             return [];
