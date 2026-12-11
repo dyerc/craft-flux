@@ -1,5 +1,13 @@
 # Flux Release Notes
 
+## Unreleased
+
+### Security
+
+- **High** — Fixed possible exposure of credentials stored directly in Flux settings (non env var) to non-admin users with control panel access.
+- **High** — Fixed a Lambda@Edge signing bypass that could allow unsigned image transforms. Redeploy Flux’s Lambda functions on existing installations to apply the fix.
+- Restricted settings changes, wizard tests, deployments, invalidations, and purges to admins only.
+
 ## 5.2.1 - 2026-02-14
 
 - Fix handling of unicode/non-ascii characters in file paths (thanks [@neilh-cogapp](https://github.com/dyerc/craft-flux/pull/22))

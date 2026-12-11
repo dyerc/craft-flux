@@ -75,9 +75,10 @@ class S3 extends Component
         }
     }
 
-    public function getBuckets(): array
+    public function getBuckets(?S3Client $client = null): array
     {
-        $objects = $this->client()->listBuckets();
+        $client ??= $this->client();
+        $objects = $client->listBuckets();
 
         if (empty($objects['Buckets'])) {
             return [];
@@ -88,7 +89,7 @@ class S3 extends Component
 
         foreach ($buckets as $bucket) {
             try {
-                $region = $this->client()->determineBucketRegion($bucket['Name']);
+                $region = $client->determineBucketRegion($bucket['Name']);
             } catch (S3Exception $exception) {
 
                 // If a bucket cannot be accessed by the current policy, move along:

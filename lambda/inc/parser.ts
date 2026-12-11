@@ -218,13 +218,17 @@ export function parseRequest(
   }
 }
 
+export function hasTransformParameters(params: URLParams): boolean {
+  return Boolean(params.mode && (params.w || params.h));
+}
+
 export function parseManipulations(
   params: URLParams,
   extension: string,
   config: FluxConfig,
 ): Manipulations | null {
   // ?mode=... must be set as well as dimension, otherwise forward on request unmodified
-  if (!params.mode || (!params.w && !params.h)) {
+  if (!hasTransformParameters(params)) {
     log(config, "Request must contain a mode and a width or height");
     return null;
   }

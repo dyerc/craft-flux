@@ -47,6 +47,7 @@ class AwsController extends Controller
 
     public function actionUpdateCodeBundle(): Response
     {
+        $this->requireAdmin();
         $this->requirePostRequest();
 
         Queue::push(new LambdaDeployJob);
@@ -59,6 +60,7 @@ class AwsController extends Controller
 
     public function actionInvalidateCloudfront(): Response
     {
+        $this->requireAdmin(false);
         $this->requirePostRequest();
 
         Queue::push(new InvalidateCloudFrontJob);
@@ -71,6 +73,7 @@ class AwsController extends Controller
 
     public function actionPurgeCloudfront(): Response
     {
+        $this->requireAdmin(false);
         $this->requirePostRequest();
 
         Queue::push(new PurgeCloudFrontJob);
