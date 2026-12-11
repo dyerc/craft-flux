@@ -6,8 +6,8 @@
 
 namespace dyerc\fluxtests\unit\variables;
 
-use craft\base\Fs;
 use craft\elements\Asset;
+use craft\fs\Local;
 use craft\models\Volume;
 use craft\test\TestCase;
 use dyerc\flux\Flux;
@@ -34,10 +34,10 @@ class FluxVariableTest extends TestCase
 
         $this->asset = $this->make(Asset::class, [
             'getVolume' => $this->make(Volume::class, [
-                'getFs' => $this->make(Fs::class, [
+                'getFs' => $this->make(Local::class, [
                     'hasUrls' => true,
                 ]),
-                'getTransformFs' => $this->make(Fs::class, [
+                'getTransformFs' => $this->make(Local::class, [
                     'hasUrls' => true,
                 ]),
                 'handle' => 'volume',
