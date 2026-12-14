@@ -32,7 +32,7 @@ class AwsController extends Controller
 
     public function actionBuildBucketPolicy(): Response
     {
-        $this->requireAdmin();
+        $this->requireAdmin(false);
         $this->requirePostRequest();
         $this->requireAcceptsJson();
 
@@ -47,7 +47,7 @@ class AwsController extends Controller
 
     public function actionUpdateCodeBundle(): Response
     {
-        $this->requireAdmin();
+        $this->requireAdmin(false);
         $this->requirePostRequest();
 
         Queue::push(new LambdaDeployJob);
@@ -89,7 +89,7 @@ class AwsController extends Controller
      */
     public function actionLoadBucketData(): Response
     {
-        $this->requireAdmin();
+        $this->requireAdmin(false);
         $this->requirePostRequest();
         $this->requireAcceptsJson();
 
@@ -113,7 +113,7 @@ class AwsController extends Controller
      */
     public function actionLoadDistributionsData(): Response
     {
-        $this->requireAdmin();
+        $this->requireAdmin(false);
         $this->requirePostRequest();
         $this->requireAcceptsJson();
 

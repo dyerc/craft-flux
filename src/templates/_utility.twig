@@ -113,67 +113,69 @@
   </tbody>
 </table>
 
-<div class="buttons">
-  <form method="post" action="" accept-charset="UTF-8">
-    {{ csrfInput() }}
-
-    {{
-      tag(
-        'button',
-        {
-          type: 'button',
-          class: ['btn', 'formsubmit'],
-          text: 'Purge Transformed Assets'|t('flux'),
-          data: {
-            action: 'flux/aws/purge-cloudfront',
-            confirm: 'This will remove all transformed files and invalidate CloudFront. Transformed versions will be regenerated the next time they are requested. Are you sure you want to proceed?'|t(
-              'flux'
-            )
-          }
-        }
-      )
-    }}
-
-    {{
-      tag(
-        'button',
-        {
-          type: 'button',
-          class: ['btn', 'formsubmit'],
-          text: 'Invalidate CloudFront'|t('flux'),
-          data: {
-            action: 'flux/aws/invalidate-cloudfront',
-            confirm: 'Are you sure you want to invalidate and clear the CloudFront cache for this site?'|t(
-              'flux'
-            )
-          }
-        }
-      )
-    }}
-  </form>
-</div>
-
-<hr />
-
-<form method="post" action="" accept-charset="UTF-8">
-  <h2>
-    {{ 'Install / Update to AWS'|t('app') }}
-  </h2>
-  <p>
-    {{
-      'Rebuild the AWS installation, updating and syncing all configurations, code and settings.'|t(
-        'app'
-      )
-    }}
-  </p>
-  {{ actionInput('flux/aws/update-code-bundle') }}
-  {{ csrfInput() }}
+{% if currentUser.admin %}
   <div class="buttons">
-    <button type="submit" class="btn submit">
-      {{ 'Install / Update to AWS'|t('app') }}
-    </button>
+    <form method="post" action="" accept-charset="UTF-8">
+      {{ csrfInput() }}
+
+      {{
+        tag(
+          'button',
+          {
+            type: 'button',
+            class: ['btn', 'formsubmit'],
+            text: 'Purge Transformed Assets'|t('flux'),
+            data: {
+              action: 'flux/aws/purge-cloudfront',
+              confirm: 'This will remove all transformed files and invalidate CloudFront. Transformed versions will be regenerated the next time they are requested. Are you sure you want to proceed?'|t(
+                'flux'
+              )
+            }
+          }
+        )
+      }}
+
+      {{
+        tag(
+          'button',
+          {
+            type: 'button',
+            class: ['btn', 'formsubmit'],
+            text: 'Invalidate CloudFront'|t('flux'),
+            data: {
+              action: 'flux/aws/invalidate-cloudfront',
+              confirm: 'Are you sure you want to invalidate and clear the CloudFront cache for this site?'|t(
+                'flux'
+              )
+            }
+          }
+        )
+      }}
+    </form>
   </div>
-</form>
+
+  <hr />
+
+  <form method="post" action="" accept-charset="UTF-8">
+    <h2>
+      {{ 'Install / Update to AWS'|t('app') }}
+    </h2>
+    <p>
+      {{
+        'Rebuild the AWS installation, updating and syncing all configurations, code and settings.'|t(
+          'app'
+        )
+      }}
+    </p>
+    {{ actionInput('flux/aws/update-code-bundle') }}
+    {{ csrfInput() }}
+    <div class="buttons">
+      <button type="submit" class="btn submit">
+        {{ 'Install / Update to AWS'|t('app') }}
+      </button>
+    </div>
+  </form>
+{% endif %}
 
 <hr />
 
