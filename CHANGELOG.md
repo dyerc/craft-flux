@@ -2,10 +2,8 @@
 
 ## 5.2.2 - 2026-12-14
 
-### Security
-
-- **High** — Fixed possible exposure of credentials stored directly in Flux settings (non env var) to non-admin users with control panel access.
-- **High** — Fixed a Lambda@Edge signing bypass that could allow unsigned image transforms. Redeploy Flux’s Lambda functions on existing installations to apply the fix.
+- **High** — Fixed an issue that could expose AWS credentials to non-admin control panel users when credentials were stored directly in Flux settings instead of environment variables. ([GHSA-5j4r-rq66-4wqg](https://github.com/dyerc/craft-flux/security/advisories/GHSA-5j4r-rq66-4wqg))
+- **Low** — Fixed a Lambda@Edge signing bypass that could allow unsigned image transforms. Redeploy Flux’s Lambda functions on existing installations to apply the fix. ([GHSA-xx34-jgq8-8gfr](https://github.com/dyerc/craft-flux/security/advisories/GHSA-xx34-jgq8-8gfr))
 - Restricted settings changes, wizard tests, deployments, invalidations, and purges to admins only.
 
 ## 5.2.1 - 2026-02-14
